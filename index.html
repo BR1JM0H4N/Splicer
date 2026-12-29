@@ -1,836 +1,1074 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-seed="blue">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#111318" />
-<title>Splicer — Material 3 Image Slicer</title>
+<title>Splicer</title>
 <style>
   :root {
-    --font-sans: 'Google Sans', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-
-    /* Default Seed: Blue (Dark M3) */
-    --md-primary: #A8C7FA;
-    --md-on-primary: #062E6F;
-    --md-primary-container: #0842A0;
-    --md-on-primary-container: #D3E3FD;
-    --md-secondary-container: #394457;
-    --md-on-secondary-container: #D7E3F8;
-    --md-tertiary: #D7B4F3;
-
-    /* Dark M3 Surfaces */
-    --md-bg: #111318;
-    --md-surface: #111318;
-    --md-surface-container-low: #191C20;
-    --md-surface-container: #1D2024;
-    --md-surface-container-high: #282A2F;
-    --md-surface-container-highest: #33353A;
-    --md-on-surface: #E2E2E9;
-    --md-on-surface-variant: #C4C6D0;
-    --md-outline: #8E9099;
-    --md-outline-variant: #44474E;
-    --md-error: #FFB4AB;
-    --md-error-container: #93000A;
-    --md-on-error-container: #FFDAD6;
-    --md-inverse-surface: #E2E2E9;
-    --md-inverse-on-surface: #2F3036;
-
-    --guide-color: var(--md-primary);
-    --guide-active: #FF6B81;
-    --checker-a: #23262B;
-    --checker-b: #1B1E23;
-    --slice-skip: rgba(17, 19, 24, 0.65);
-    --shadow-m3: 0 6px 20px rgba(0, 0, 0, 0.42);
+    --primary: var(--md-primary, #ACD299);
+    --onPrimary: var(--md-onPrimary, #173807);
+    --primaryContainer: var(--md-primaryContainer, #2F4F22);
+    --onPrimaryContainer: var(--md-onPrimaryContainer, #C7EEB3);
+    --secondary: var(--md-secondary, #BCCBB1);
+    --onSecondary: var(--md-onSecondary, #283421);
+    --secondaryContainer: var(--md-secondaryContainer, #3E4B37);
+    --onSecondaryContainer: var(--md-onSecondaryContainer, #D8E7CC);
+    --error: var(--md-error, #F2B8B5);
+    --onError: var(--md-onError, #601410);
+    --errorContainer: var(--md-errorContainer, #8C1D18);
+    --onErrorContainer: var(--md-onErrorContainer, #F9DEDC);
+    --surface: var(--md-surface, #11140F);
+    --onSurface: var(--md-onSurface, #E2E3DA);
+    --surfaceVariant: var(--md-surfaceVariant, #424940);
+    --onSurfaceVariant: var(--md-onSurfaceVariant, #C2C8BC);
+    --surfaceContainerLowest: var(--md-surfaceContainerLowest, #0C0F0A);
+    --surfaceContainerLow: var(--md-surfaceContainerLow, #191D16);
+    --surfaceContainer: var(--md-surfaceContainer, #1D211A);
+    --surfaceContainerHigh: var(--md-surfaceContainerHigh, #272B24);
+    --surfaceContainerHighest: var(--md-surfaceContainerHighest, #32362E);
+    --surfaceDim: var(--md-surfaceDim, #11140F);
+    --surfaceBright: var(--md-surfaceBright, #373B33);
+    --outline: var(--md-outline, #8C9387);
+    --outlineVariant: var(--md-outlineVariant, #424940);
+    color-scheme: dark;
   }
 
-  /* Material You Seed Themes (Dark) */
-  [data-theme="dark"][data-seed="violet"] {
-    --md-primary: #D0BCFF; --md-on-primary: #381E72;
-    --md-primary-container: #4F378B; --md-on-primary-container: #EADDFF;
-    --md-secondary-container: #4A4458; --md-on-secondary-container: #E8DEF8;
-  }
-  [data-theme="dark"][data-seed="teal"] {
-    --md-primary: #80D5C8; --md-on-primary: #003732;
-    --md-primary-container: #005049; --md-on-primary-container: #9CF2E4;
-    --md-secondary-container: #334B47; --md-on-secondary-container: #CCE8E2;
-  }
-  [data-theme="dark"][data-seed="coral"] {
-    --md-primary: #FFB4A2; --md-on-primary: #561F13;
-    --md-primary-container: #723526; --md-on-primary-container: #FFDAD2;
-    --md-secondary-container: #5D3F38; --md-on-secondary-container: #F5DDD7;
-  }
-
-  /* Light M3 Surfaces */
-  [data-theme="light"] {
-    --md-primary: #0B57D0;
-    --md-on-primary: #FFFFFF;
-    --md-primary-container: #D3E3FD;
-    --md-on-primary-container: #041E49;
-    --md-secondary-container: #D8E2F3;
-    --md-on-secondary-container: #141C2B;
-
-    --md-bg: #F3F6FC;
-    --md-surface: #FFFFFF;
-    --md-surface-container-low: #F8F9FC;
-    --md-surface-container: #EEF2F8;
-    --md-surface-container-high: #E7ECF4;
-    --md-surface-container-highest: #DDE3EC;
-    --md-on-surface: #1A1C20;
-    --md-on-surface-variant: #44474E;
-    --md-outline: #74777F;
-    --md-outline-variant: #C4C6D0;
-    --md-error: #BA1A1A;
-    --md-error-container: #FFDAD6;
-    --md-on-error-container: #410002;
-    --md-inverse-surface: #2F3036;
-    --md-inverse-on-surface: #F1F0F4;
-
-    --checker-a: #E2E6EC;
-    --checker-b: #F1F4F8;
-    --slice-skip: rgba(26, 28, 32, 0.45);
-    --shadow-m3: 0 4px 16px rgba(15, 23, 42, 0.14);
-  }
-  [data-theme="light"][data-seed="violet"] {
-    --md-primary: #6750A4; --md-primary-container: #EADDFF; --md-on-primary-container: #21005D;
-    --md-secondary-container: #E8DEF8; --md-on-secondary-container: #1D192B;
-  }
-  [data-theme="light"][data-seed="teal"] {
-    --md-primary: #006A60; --md-primary-container: #9CF2E4; --md-on-primary-container: #00201C;
-    --md-secondary-container: #CCE8E2; --md-on-secondary-container: #05201C;
-  }
-  [data-theme="light"][data-seed="coral"] {
-    --md-primary: #A63A24; --md-primary-container: #FFDAD2; --md-on-primary-container: #3D0700;
-    --md-secondary-container: #F5DDD7; --md-on-secondary-container: #2B1611;
-  }
-
-  * {
+  html {
     box-sizing: border-box;
-    margin: 0; padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+    -webkit-user-select: none;
+    user-select: none;
+    background: var(--surface);
+    color: var(--onSurface);
+    font-family: system-ui, -apple-system, 'Roboto', sans-serif;
+  }
+  * {
+    box-sizing: inherit;
     -webkit-tap-highlight-color: transparent;
   }
-  html, body {
-    width: 100%; height: 100%;
-    overflow: hidden;
-    font-family: var(--font-sans);
-    background: var(--md-bg);
-    color: var(--md-on-surface);
-    user-select: none;
-    touch-action: none;
-    -webkit-font-smoothing: antialiased;
+  body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--onSurface);
+    overflow-x: hidden;
+  }
+  input[type="range"] {
+    pointer-events: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    pointer-events: auto;
+  }
+  input[type="range"]::-moz-range-thumb {
+    pointer-events: auto;
   }
 
-  .app {
+  /* Collapsing Scroll-Driven Header */
+  .header-spacer {
+    height: calc(168px + env(safe-area-inset-top));
+    flex-shrink: 0;
+  }
+  .collapsing-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(168px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+    z-index: 40;
+    border-radius: 0 0 28px 28px;
+    overflow: hidden;
+    will-change: height;
+    pointer-events: none;
+  }
+  .header-bg {
+    position: absolute;
+    inset: 0;
+    background: var(--surfaceContainerHigh);
+    opacity: 0;
+    border-radius: 0 0 28px 28px;
+    box-shadow: 0 8px 28px color-mix(in srgb, var(--surfaceContainerLowest) 70%, transparent);
+    will-change: opacity;
+  }
+  .header-logo {
+    position: absolute;
+    top: env(safe-area-inset-top);
+    left: 0;
+    width: 56px;
+    height: 56px;
+    transform-origin: 0 0;
+    will-change: transform;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+    background: var(--primaryContainer);
+    color: var(--onPrimaryContainer);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+  .header-title {
+    position: absolute;
+    top: env(safe-area-inset-top);
+    left: 0;
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--onSurface);
+    transform-origin: 0 0;
+    will-change: transform;
+    white-space: nowrap;
+  }
+
+  /* Main Content (taller than viewport so header always collapses) */
+  main {
+    min-height: calc(100vh + 160px);
+    padding: 8px 16px calc(116px + env(safe-area-inset-bottom));
+    max-width: 720px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    width: 100vw;
-    height: 100dvh;
-    overflow: hidden;
+    gap: 16px;
   }
 
-  /* M3 Top App Bar */
-  .topbar {
-    flex-shrink: 0;
-    height: 56px;
-    padding: 0 8px 0 12px;
+  .tab-view {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .tab-view.active {
+    display: flex;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surfaceContainer);
+    border-radius: 28px;
+    padding: 20px;
+    border: 1px solid color-mix(in srgb, var(--outlineVariant) 40%, transparent);
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--onSurface);
+    margin: 0 0 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    background: var(--md-surface-container-low);
-    border-bottom: 1px solid var(--md-outline-variant);
-    z-index: 30;
   }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-  .brand-icon {
-    width: 34px; height: 34px;
-    border-radius: 12px;
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
-    display: grid; place-items: center;
-    flex-shrink: 0;
-  }
-  .brand-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .brand-title {
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.15;
-  }
-  .brand-sub {
-    font-size: 11px;
-    color: var(--md-on-surface-variant);
-    font-family: var(--font-mono);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .topbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .icon-btn {
-    width: 40px; height: 40px;
-    border-radius: 999px;
-    border: none;
-    background: transparent;
-    color: var(--md-on-surface-variant);
-    display: grid; place-items: center;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-  }
-  .icon-btn:hover, .icon-btn:active {
-    background: var(--md-surface-container-highest);
-    color: var(--md-on-surface);
-  }
-
-  .tonal-btn {
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 999px;
-    border: none;
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
-    font-family: inherit;
+  .card-subtitle {
     font-size: 13px;
+    color: var(--onSurfaceVariant);
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  /* Drop Zone */
+  .dropzone {
+    background: var(--primaryContainer);
+    color: var(--onPrimaryContainer);
+    border: 2px dashed var(--primary);
+    border-radius: 24px;
+    padding: 22px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.15s ease;
+  }
+  .dropzone:active { transform: scale(0.97); }
+  .dropzone.dragover {
+    background: color-mix(in srgb, var(--primary) 22%, var(--primaryContainer));
+  }
+  .dropzone-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--primary) 24%, transparent);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: var(--primary);
+  }
+  .dropzone-text h3 {
+    margin: 0 0 2px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .dropzone-text p {
+    margin: 0;
+    font-size: 12px;
+    color: color-mix(in srgb, var(--onPrimaryContainer) 78%, transparent);
+  }
+
+  /* Pill Buttons */
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .btn {
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    gap: 8px;
     cursor: pointer;
-    transition: filter 0.15s, transform 0.1s;
+    transition: transform 0.12s ease, opacity 0.15s ease;
     white-space: nowrap;
   }
-  .tonal-btn:active { transform: scale(0.96); }
+  .btn:active:not(:disabled) { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--onPrimary);
+  }
+  .btn-tonal {
+    background: var(--secondaryContainer);
+    color: var(--onSecondaryContainer);
+  }
+  .btn-danger {
+    background: var(--errorContainer);
+    color: var(--onErrorContainer);
+  }
+  .btn-sm {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  .btn-grow { flex: 1; }
 
-  /* Workspace with Rulers */
-  .workspace {
-    flex: 1;
-    position: relative;
+  /* Tool Segmented Pills */
+  .tool-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .tool-chip {
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--outlineVariant);
+    background: var(--surfaceContainerHigh);
+    color: var(--onSurfaceVariant);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .tool-chip:active { transform: scale(0.96); }
+  .tool-chip.active {
+    background: var(--secondaryContainer);
+    color: var(--onSecondaryContainer);
+    border-color: var(--secondary);
+  }
+
+  /* Custom M3 14px Slider (Flicker-free) */
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--onSurfaceVariant);
+  }
+  .slider-val {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--surfaceContainerHigh);
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .m3-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 14px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--primary) 0%,
+      var(--primary) var(--fill, 0%),
+      var(--secondaryContainer) var(--fill, 0%),
+      var(--secondaryContainer) 100%
+    );
+    outline: none;
+    margin: 6px 0;
+  }
+  .m3-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 8px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--primary);
+    border: 2px solid var(--surfaceContainer);
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--surfaceContainerLowest) 60%, transparent);
+    cursor: grab;
+  }
+  .m3-range::-webkit-slider-thumb:active { cursor: grabbing; }
+  .m3-range::-moz-range-thumb {
+    width: 8px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--primary);
+    border: 2px solid var(--surfaceContainer);
+    cursor: grab;
+  }
+
+  /* Interactive Canvas Editor */
+  .editor-wrap {
+    background: var(--surfaceContainerLowest);
+    border-radius: 22px;
+    border: 1px solid var(--outlineVariant);
+    overflow: hidden;
     display: grid;
     grid-template-columns: 24px 1fr;
     grid-template-rows: 24px 1fr;
-    overflow: hidden;
-    background: var(--md-bg);
+    height: 380px;
+    position: relative;
+    touch-action: none;
   }
-
+  @media (min-width: 600px) {
+    .editor-wrap { height: 440px; }
+  }
   .ruler-corner {
-    background: var(--md-surface-container);
-    border-right: 1px solid var(--md-outline-variant);
-    border-bottom: 1px solid var(--md-outline-variant);
-    display: grid; place-items: center;
-    font-size: 8px;
-    font-family: var(--font-mono);
-    color: var(--md-on-surface-variant);
-    z-index: 20;
+    background: var(--surfaceContainerHigh);
+    border-right: 1px solid var(--outlineVariant);
+    border-bottom: 1px solid var(--outlineVariant);
+    display: grid;
+    place-items: center;
+    font-size: 9px;
+    color: var(--onSurfaceVariant);
+    z-index: 15;
   }
   .ruler-h {
-    position: relative;
-    background: var(--md-surface-container);
-    border-bottom: 1px solid var(--md-outline-variant);
+    background: var(--surfaceContainerHigh);
+    border-bottom: 1px solid var(--outlineVariant);
     cursor: ns-resize;
+    position: relative;
     overflow: hidden;
-    z-index: 15;
-    touch-action: none;
+    z-index: 12;
   }
   .ruler-v {
-    position: relative;
-    background: var(--md-surface-container);
-    border-right: 1px solid var(--md-outline-variant);
+    background: var(--surfaceContainerHigh);
+    border-right: 1px solid var(--outlineVariant);
     cursor: ew-resize;
+    position: relative;
     overflow: hidden;
-    z-index: 15;
-    touch-action: none;
+    z-index: 12;
   }
-  .ruler canvas { display: block; width: 100%; height: 100%; }
+  .ruler-h canvas, .ruler-v canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
 
   .stage {
     position: relative;
     overflow: hidden;
+    background: var(--surfaceContainerLowest);
     touch-action: none;
   }
-  .stage.panning { cursor: grabbing; }
-  .stage.tool-h { cursor: row-resize; }
-  .stage.tool-v { cursor: col-resize; }
-
-  .canvas-world {
+  .world {
     position: absolute;
     transform-origin: 0 0;
     will-change: transform;
   }
-
   .image-frame {
     position: relative;
-    border-radius: 6px;
+    border-radius: 4px;
     overflow: hidden;
-    box-shadow: var(--shadow-m3);
     background-image:
-      linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
-      linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
-      linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      linear-gradient(45deg, var(--surfaceContainerHigh) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--surfaceContainerHigh) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--surfaceContainerHigh) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--surfaceContainerHigh) 75%);
     background-size: 16px 16px;
     background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-    background-color: var(--checker-b);
   }
   .image-frame img {
     display: block;
     pointer-events: none;
   }
 
-  /* Slices */
-  .slices-layer { position: absolute; inset: 0; pointer-events: none; }
+  .slices-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
   .slice-cell {
     position: absolute;
-    border: 1px solid rgba(255,255,255,0.12);
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
     pointer-events: auto;
-    transition: background 0.15s;
   }
   .slice-cell.skipped {
-    background: var(--slice-skip);
-    background-image: repeating-linear-gradient(
-      -45deg, transparent, transparent 8px,
-      rgba(255,255,255,0.08) 8px, rgba(255,255,255,0.08) 16px
-    );
+    background: color-mix(in srgb, var(--surfaceContainerLowest) 74%, transparent);
+    border-color: color-mix(in srgb, var(--error) 45%, transparent);
   }
-
   .slice-badge {
-    margin: 6px;
+    margin: 5px;
     padding: 3px 8px;
     border-radius: 999px;
     border: none;
-    background: rgba(17, 19, 24, 0.78);
-    color: #fff;
-    font-family: var(--font-mono);
+    background: color-mix(in srgb, var(--surfaceContainerHighest) 88%, transparent);
+    color: var(--onSurface);
     font-size: 10px;
     font-weight: 600;
     cursor: pointer;
     transform-origin: top left;
-    backdrop-filter: blur(6px);
   }
   .slice-cell.skipped .slice-badge {
-    background: var(--md-error-container);
-    color: var(--md-on-error-container);
+    background: var(--errorContainer);
+    color: var(--onErrorContainer);
   }
 
-  .slice-dl {
+  /* Smooth Guides Layer (updated via transform, no DOM thrash on drag) */
+  .guides-layer {
     position: absolute;
-    right: 6px; bottom: 6px;
-    width: 28px; height: 28px;
-    border-radius: 999px;
-    border: none;
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
-    display: grid; place-items: center;
-    cursor: pointer;
-    transform-origin: bottom right;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
   }
-
-  /* Touch-friendly Guide Lines */
-  .guides-layer { position: absolute; inset: 0; pointer-events: none; z-index: 12; }
   .guide-line {
     position: absolute;
     pointer-events: auto;
     touch-action: none;
+    will-change: transform;
   }
-  /* Generous touch target (32px wide/tall) */
   .guide-line.h {
-    left: 0; right: 0;
-    height: 32px;
-    margin-top: -16px;
+    left: 0; right: 0; top: 0;
+    height: 30px;
+    margin-top: -15px;
     cursor: ns-resize;
   }
   .guide-line.v {
-    top: 0; bottom: 0;
-    width: 32px;
-    margin-left: -16px;
+    top: 0; bottom: 0; left: 0;
+    width: 30px;
+    margin-left: -15px;
     cursor: ew-resize;
   }
   .guide-line::after {
-    content: '';
+    content: "";
     position: absolute;
-    background: var(--guide-color);
-    box-shadow: 0 0 0 1px rgba(0,0,0,0.28);
+    background: var(--primary);
   }
-  .guide-line.h::after { left: 0; right: 0; top: 15px; height: 2px; }
-  .guide-line.v::after { top: 0; bottom: 0; left: 15px; width: 2px; }
-  .guide-line.dragging::after { background: var(--guide-active); height: 2px; }
-  .guide-line.v.dragging::after { width: 2px; }
+  .guide-line.h::after { left: 0; right: 0; top: 14px; height: 2px; }
+  .guide-line.v::after { top: 0; bottom: 0; left: 14px; width: 2px; }
+  .guide-line.dragging::after { background: var(--error); }
 
-  /* Pill grab handle for easy mobile dragging */
-  .guide-handle {
+  .guide-pill {
     position: absolute;
     border-radius: 999px;
-    background: var(--guide-color);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
-    display: flex; align-items: center; justify-content: center;
-    color: var(--md-on-primary);
-    font-size: 9px; font-weight: 700;
+    background: var(--primary);
+    color: var(--onPrimary);
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 700;
   }
-  .guide-line.h .guide-handle {
-    left: 10px; top: 8px;
-    width: 36px; height: 16px;
-  }
-  .guide-line.v .guide-handle {
-    top: 10px; left: 8px;
-    width: 16px; height: 36px;
-  }
-  .guide-line.dragging .guide-handle { background: var(--guide-active); color: #fff; }
+  .guide-line.h .guide-pill { left: 8px; top: 7px; width: 32px; height: 16px; }
+  .guide-line.v .guide-pill { top: 8px; left: 7px; width: 16px; height: 32px; }
+  .guide-line.dragging .guide-pill { background: var(--error); color: var(--onError); }
 
   .guide-del {
     position: absolute;
-    width: 24px; height: 24px;
+    width: 22px; height: 22px;
     border-radius: 999px;
     border: none;
-    background: var(--md-error-container);
-    color: var(--md-on-error-container);
+    background: var(--errorContainer);
+    color: var(--onErrorContainer);
     font-size: 13px;
     font-weight: 700;
-    display: grid; place-items: center;
+    display: grid;
+    place-items: center;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
   }
   .guide-line.h .guide-del { right: 8px; top: 4px; }
   .guide-line.v .guide-del { bottom: 8px; left: 4px; }
 
-  /* Floating Zoom Chip (bottom-left) */
-  .zoom-chip {
+  /* Zoom Bar inside editor */
+  .zoom-pill {
     position: absolute;
-    left: 34px;
-    bottom: 14px;
+    left: 32px;
+    bottom: 10px;
     display: flex;
     align-items: center;
     gap: 2px;
     padding: 3px;
     border-radius: 999px;
-    background: var(--md-surface-container-high);
-    border: 1px solid var(--md-outline-variant);
-    box-shadow: var(--shadow-m3);
-    z-index: 22;
+    background: color-mix(in srgb, var(--surfaceContainerHigh) 92%, transparent);
+    border: 1px solid var(--outlineVariant);
+    z-index: 16;
   }
-  .zoom-chip button {
-    width: 32px; height: 32px;
+  .zoom-pill button {
+    width: 28px; height: 28px;
     border-radius: 999px;
     border: none;
     background: transparent;
-    color: var(--md-on-surface);
+    color: var(--onSurface);
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    display: grid; place-items: center;
   }
-  .zoom-chip button:active { background: var(--md-surface-container-highest); }
-  .zoom-val {
-    min-width: 40px;
+  .zoom-pill span {
+    min-width: 42px;
     text-align: center;
-    font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
+    color: var(--onSurface);
   }
 
-  /* Material 3 Extended FAB */
-  .fab {
-    position: absolute;
-    right: 14px;
-    bottom: 14px;
-    height: 52px;
-    padding: 0 20px;
-    border-radius: 16px;
-    border: none;
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: var(--shadow-m3);
-    cursor: pointer;
-    z-index: 22;
-    transition: transform 0.12s, filter 0.12s;
-  }
-  .fab:active { transform: scale(0.95); }
-
-  /* M3 Bottom Navigation Bar */
-  .bottom-nav {
-    flex-shrink: 0;
-    height: calc(72px + env(safe-area-inset-bottom));
-    padding: 8px 6px env(safe-area-inset-bottom);
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    align-items: center;
-    background: var(--md-surface-container);
-    border-top: 1px solid var(--md-outline-variant);
-    z-index: 30;
-  }
-
-  .nav-item {
-    border: none;
-    background: transparent;
-    color: var(--md-on-surface-variant);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: 500;
-    padding: 4px 0;
-  }
-  .nav-pill {
-    width: 56px;
-    height: 30px;
-    border-radius: 999px;
-    display: grid;
-    place-items: center;
-    transition: background 0.18s, color 0.18s;
-  }
-  .nav-item.active .nav-pill {
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
-  }
-  .nav-item.active {
-    color: var(--md-on-surface);
-    font-weight: 600;
-  }
-
-  /* M3 Modal Bottom Sheet */
-  .sheet-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s;
-    z-index: 60;
-  }
-  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
-
-  .sheet {
-    position: fixed;
-    left: 0; right: 0; bottom: 0;
-    max-width: 520px;
-    margin: 0 auto;
-    padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
-    border-radius: 28px 28px 0 0;
-    background: var(--md-surface-container-low);
-    box-shadow: 0 -8px 32px rgba(0,0,0,0.4);
-    transform: translateY(105%);
-    transition: transform 0.24s cubic-bezier(0.2, 0, 0, 1);
-    z-index: 70;
-  }
-  .sheet.open { transform: translateY(0); }
-
-  .sheet-handle {
-    width: 36px; height: 4px;
-    border-radius: 999px;
-    background: var(--md-outline-variant);
-    margin: 0 auto 14px;
-  }
-  .sheet-title {
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 16px;
-  }
-  .sheet-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--md-on-surface-variant);
-    margin: 14px 0 8px;
-  }
-
-  .chip-row {
+  /* Quick Preset Chips */
+  .preset-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
   }
-  .chip {
-    height: 40px;
-    border-radius: 12px;
-    border: 1px solid var(--md-outline-variant);
-    background: var(--md-surface-container);
-    color: var(--md-on-surface);
-    font-family: var(--font-mono);
+  .preset-chip {
+    height: 38px;
+    border-radius: 14px;
+    border: 1px solid var(--outlineVariant);
+    background: var(--surfaceContainerHigh);
+    color: var(--onSurface);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    transition: transform 0.12s ease;
   }
-  .chip.active, .chip:active {
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
-    border-color: transparent;
+  .preset-chip:active { transform: scale(0.96); }
+  .preset-chip.active {
+    background: var(--primaryContainer);
+    color: var(--onPrimaryContainer);
+    border-color: var(--primary);
   }
 
-  .custom-row {
-    display: flex;
-    align-items: center;
+  /* Item Tiles (Slice summary list) */
+  .tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
     gap: 10px;
-    margin-top: 8px;
   }
-  .m3-input {
-    width: 72px;
-    height: 42px;
-    border-radius: 12px;
-    border: 1px solid var(--md-outline);
-    background: var(--md-surface-container);
-    color: var(--md-on-surface);
-    font-family: var(--font-mono);
-    font-size: 15px;
-    font-weight: 600;
-    text-align: center;
-  }
-  .primary-btn {
-    flex: 1;
-    height: 42px;
-    border-radius: 999px;
-    border: none;
-    background: var(--md-primary);
-    color: var(--md-on-primary);
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .danger-btn {
-    width: 100%;
-    height: 42px;
-    margin-top: 14px;
-    border-radius: 999px;
-    border: 1px solid var(--md-outline-variant);
-    background: transparent;
-    color: var(--md-error);
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .seed-row {
+  .item-tile {
+    background: var(--surfaceContainerHigh);
+    border-radius: 18px;
+    padding: 12px;
     display: flex;
-    gap: 12px;
+    flex-direction: column;
+    gap: 6px;
+    border: 1px solid color-mix(in srgb, var(--outlineVariant) 40%, transparent);
+  }
+  .item-tile.skipped { opacity: 0.45; }
+  .item-tile-top {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-  }
-  .seed-dot {
-    width: 34px; height: 34px;
-    border-radius: 999px;
-    border: 2px solid transparent;
-    cursor: pointer;
-  }
-  .seed-dot.active { border-color: var(--md-on-surface); transform: scale(1.1); }
-
-  /* Floating Coordinate Pill */
-  .coord-tip {
-    position: fixed;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: var(--md-inverse-surface);
-    color: var(--md-inverse-on-surface);
-    font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 600;
-    pointer-events: none;
-    z-index: 120;
-    box-shadow: var(--shadow-m3);
-    display: none;
+  }
+  .item-tile-dim {
+    font-size: 11px;
+    color: var(--onSurfaceVariant);
+    font-variant-numeric: tabular-nums;
   }
 
-  /* M3 Snackbar */
-  .snackbar {
-    position: fixed;
-    left: 16px; right: 16px;
-    bottom: calc(86px + env(safe-area-inset-bottom));
-    max-width: 420px;
-    margin: 0 auto;
+  /* Status Banner / Messages */
+  .status-msg {
     padding: 12px 16px;
-    border-radius: 12px;
-    background: var(--md-inverse-surface);
-    color: var(--md-inverse-on-surface);
+    border-radius: 18px;
     font-size: 13px;
     font-weight: 500;
-    box-shadow: var(--shadow-m3);
-    opacity: 0;
-    transform: translateY(12px);
-    pointer-events: none;
-    transition: opacity 0.2s, transform 0.2s;
-    z-index: 110;
+    display: none;
+    align-items: center;
+    gap: 10px;
   }
-  .snackbar.show { opacity: 1; transform: translateY(0); }
+  .status-msg.ok {
+    display: flex;
+    background: var(--primaryContainer);
+    color: var(--onPrimaryContainer);
+  }
+  .status-msg.err {
+    display: flex;
+    background: var(--errorContainer);
+    color: var(--onErrorContainer);
+  }
 
-  /* Desktop polish */
-  @media (min-width: 768px) {
-    .bottom-nav {
-      max-width: 520px;
-      margin: 0 auto 12px;
-      border-radius: 28px;
-      border: 1px solid var(--md-outline-variant);
-      height: 68px;
-      padding: 6px;
-      box-shadow: var(--shadow-m3);
-    }
-    .app { background: var(--md-bg); }
-    .snackbar { bottom: 96px; }
-    .zoom-chip { left: 38px; bottom: 18px; }
-    .fab { right: 20px; bottom: 18px; }
+  /* Dev Card (About tab) */
+  .dev-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
+    color: var(--onSurface);
+    background: var(--surfaceContainerHigh);
+    border-radius: 22px;
+    padding: 16px;
+    border: 1px solid var(--outlineVariant);
+    transition: transform 0.14s ease, border-color 0.15s ease;
+  }
+  .dev-card:active { transform: scale(0.97); }
+  .dev-icon {
+    width: 48px; height: 48px;
+    border-radius: 16px;
+    background: var(--primaryContainer);
+    color: var(--onPrimaryContainer);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .dev-meta h4 { margin: 0 0 2px; font-size: 15px; font-weight: 600; }
+  .dev-meta p { margin: 0; font-size: 12px; color: var(--onSurfaceVariant); }
+
+  /* Reusable M3 Progress Popover Modal */
+  .pg-backdrop {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--surfaceContainerLowest) 78%, transparent);
+    backdrop-filter: blur(6px);
+    display: none;
+    place-items: center;
+    z-index: 120;
+    padding: 20px;
+  }
+  .pg-backdrop.open { display: grid; }
+  .pg-modal {
+    width: 100%;
+    max-width: 340px;
+    background: var(--surfaceContainerHigh);
+    border-radius: 28px;
+    padding: 24px 22px 22px;
+    border: 1px solid var(--outlineVariant);
+    text-align: center;
+    box-shadow: 0 18px 48px color-mix(in srgb, var(--surfaceContainerLowest) 80%, transparent);
+  }
+  .pg-title {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--onSurface);
+  }
+  .pg-detail {
+    margin: 0;
+    font-size: 13px;
+    color: var(--onSurfaceVariant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Exact Requested Glowing Progress Bar CSS */
+  .pg-bar {
+    margin-top: 12px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ldr-glowing-progress-bar {
+    --s: var(--ldr-size, 48px);
+    --c: var(--primary);
+    --w: calc(var(--s) * 6);
+    position: relative;
+    width: var(--w);
+    height: calc(var(--s) / 12);
+    border-radius: var(--s);
+    background: color-mix(in srgb, var(--c) 14%, transparent);
+  }
+  .ldr-glowing-progress-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--c) 15%, transparent), var(--c));
+    box-shadow: 0 0 calc(var(--s) / 6) color-mix(in srgb, var(--c) 45%, transparent);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0));
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s ease;
+  }
+  .ldr-glowing-progress-bar span {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--s) / -8);
+    width: calc(var(--s) / 4);
+    height: calc(var(--s) / 4);
+    margin-top: calc(var(--s) / -8);
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 25%, var(--onSurface)) 0 30%, var(--c) 70%);
+    box-shadow: 0 0 calc(var(--s) / 6) calc(var(--s) / 20) var(--c),
+                0 0 calc(var(--s) / 2) calc(var(--s) / 8) color-mix(in srgb, var(--c) 40%, transparent);
+    transform: translateX(calc(var(--w) * var(--p, 0)));
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .ldr-glowing-progress-bar.done::before { opacity: 0; }
+  .ldr-glowing-progress-bar.done span { animation: ldr-glowing-progress-bar-burst 0.45s ease-out forwards; }
+  @keyframes ldr-glowing-progress-bar-burst {
+    0%   { transform: translateX(var(--w)) scale(1); opacity: 1; }
+    40%  { transform: translateX(var(--w)) scale(1.7); opacity: 1; }
+    100% { transform: translateX(var(--w)) scale(2.4); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ldr-glowing-progress-bar.done span { animation: none; opacity: 0; }
+  }
+
+  /* Fixed M3 Bottom Navigation Bar */
+  .bottom-nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: var(--surfaceContainer);
+    border-radius: 28px 28px 0 0;
+    border-top: 1px solid color-mix(in srgb, var(--outlineVariant) 55%, transparent);
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    z-index: 50;
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--onSurfaceVariant);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .nav-pill {
+    width: 64px;
+    height: 32px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .nav-btn.active {
+    color: var(--onSurface);
+    font-weight: 600;
+  }
+  .nav-btn.active .nav-pill {
+    background: var(--secondaryContainer);
+    color: var(--onSecondaryContainer);
+  }
+
+  .coord-tip {
+    position: fixed;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--onPrimary);
+    font-size: 11px;
+    font-weight: 700;
+    pointer-events: none;
+    z-index: 90;
+    display: none;
   }
 
   input[type="file"] { display: none; }
 </style>
 </head>
 <body>
-<div class="app">
-  <!-- M3 Top App Bar -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-          <line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/>
-          <line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/>
+
+<!-- Collapsing Scroll-Driven Header -->
+<header class="collapsing-header" id="header">
+  <div class="header-bg" id="headerBg"></div>
+  <div class="header-logo" id="headerLogo" aria-hidden="true">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M4 5a2 2 0 0 1 2-2h4.5v7.5H4V5zm8.5-2H18a2 2 0 0 1 2 2v5.5h-7.5V3zM4 12.5h6.5V21H6a2 2 0 0 1-2-2v-6.5zm8.5 0H20V19a2 2 0 0 1-2 2h-5.5v-8.5z"/>
+    </svg>
+  </div>
+  <h1 class="header-title" id="headerTitle">Splicer</h1>
+</header>
+<div class="header-spacer"></div>
+
+<main>
+  <!-- VIEW 1: SLICER APP -->
+  <section class="tab-view active" id="viewApp">
+    <div class="dropzone" id="dropzone" role="button" tabindex="0">
+      <div class="dropzone-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19 15v4H5v-4H3v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4h-2zM11 6.83l-2.59 2.58L7 8l5-5 5 5-1.41 1.41L13 6.83V16h-2V6.83z"/>
         </svg>
       </div>
-      <div class="brand-text">
-        <span class="brand-title">Splicer</span>
-        <span class="brand-sub" id="dimInfo">1200×800 · 6 slices</span>
+      <div class="dropzone-text">
+        <h3>Open or drop an image</h3>
+        <p id="imgMeta">Sample 1200×800 loaded · PNG, JPG, WebP</p>
       </div>
     </div>
+    <input type="file" id="fileInput" accept="image/*" />
 
-    <div class="topbar-actions">
-      <button class="tonal-btn" id="btnUpload">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        Open
-      </button>
-      <input type="file" id="fileInput" accept="image/*" />
-      <button class="icon-btn" id="btnTheme" aria-label="Toggle theme">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
-      </button>
-    </div>
-  </header>
+    <div class="status-msg" id="statusMsg"></div>
 
-  <!-- Canvas Workspace with Rulers -->
-  <div class="workspace">
-    <div class="ruler-corner">px</div>
-    <div class="ruler ruler-h" id="rulerH"><canvas id="rulerHCanvas"></canvas></div>
-    <div class="ruler ruler-v" id="rulerV"><canvas id="rulerVCanvas"></canvas></div>
+    <!-- Interactive Guide Canvas Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>Interactive Guide Canvas</span>
+        <span id="sliceCounter" style="font-size:12px;color:var(--primary);">6 / 6 active</span>
+      </div>
 
-    <main class="stage" id="stage">
-      <div class="canvas-world" id="world">
-        <div class="image-frame" id="imageFrame">
-          <img id="sourceImg" alt="Source image" />
-          <div class="slices-layer" id="slicesLayer"></div>
+      <div class="tool-strip" style="margin-bottom:12px;">
+        <button class="tool-chip active" data-tool="select">Move</button>
+        <button class="tool-chip" data-tool="hguide">H-Cut</button>
+        <button class="tool-chip" data-tool="vguide">V-Cut</button>
+        <button class="tool-chip" data-tool="toggle">Skip</button>
+      </div>
+
+      <div class="editor-wrap">
+        <div class="ruler-corner">px</div>
+        <div class="ruler-h" id="rulerH"><canvas id="rulerHCanvas"></canvas></div>
+        <div class="ruler-v" id="rulerV"><canvas id="rulerVCanvas"></canvas></div>
+        <div class="stage" id="stage">
+          <div class="world" id="world">
+            <div class="image-frame" id="imageFrame">
+              <img id="sourceImg" alt="Slice target" />
+              <div class="slices-layer" id="slicesLayer"></div>
+            </div>
+          </div>
+          <div class="guides-layer" id="guidesLayer"></div>
+        </div>
+        <div class="zoom-pill">
+          <button id="btnZoomOut" aria-label="Zoom out">−</button>
+          <span id="zoomLabel" title="Tap to fit">100%</span>
+          <button id="btnZoomIn" aria-label="Zoom in">+</button>
         </div>
       </div>
-      <div class="guides-layer" id="guidesLayer"></div>
-    </main>
 
-    <!-- Floating Zoom Chip -->
-    <div class="zoom-chip">
-      <button id="btnZoomOut" aria-label="Zoom out">−</button>
-      <span class="zoom-val" id="zoomLabel" title="Tap to fit">100%</span>
-      <button id="btnZoomIn" aria-label="Zoom in">+</button>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-primary btn-grow" id="btnExport">Export ZIP (6)</button>
+        <button class="btn btn-danger" id="btnClear">Clear</button>
+      </div>
     </div>
 
-    <!-- M3 Extended FAB -->
-    <button class="fab" id="btnExport">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      <span id="exportLabel">ZIP (6)</span>
-    </button>
-  </div>
+    <!-- Grid Controls Card (Smooth rAF-throttled M3 sliders) -->
+    <div class="card">
+      <h2 class="card-title">Auto Grid &amp; Sliders</h2>
+      <div class="preset-row">
+        <button class="preset-chip" data-grid="2,2">2×2</button>
+        <button class="preset-chip" data-grid="3,3">3×3</button>
+        <button class="preset-chip" data-grid="1,3">3×1</button>
+        <button class="preset-chip" data-grid="2,3">3×2</button>
+        <button class="preset-chip" data-grid="4,4">4×4</button>
+        <button class="preset-chip" data-grid="3,1">1×3</button>
+      </div>
 
-  <!-- M3 Bottom Navigation Bar -->
-  <nav class="bottom-nav" aria-label="Tools">
-    <button class="nav-item active" data-tool="select">
-      <span class="nav-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg></span>
-      <span>Move</span>
-    </button>
-    <button class="nav-item" data-tool="hguide">
-      <span class="nav-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><polyline points="8 7 12 3 16 7"/><polyline points="8 17 12 21 16 17"/></svg></span>
-      <span>H-Cut</span>
-    </button>
-    <button class="nav-item" data-tool="vguide">
-      <span class="nav-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="7 8 3 12 7 16"/><polyline points="17 8 21 12 17 16"/></svg></span>
-      <span>V-Cut</span>
-    </button>
-    <button class="nav-item" data-tool="toggle">
-      <span class="nav-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg></span>
-      <span>Skip</span>
-    </button>
-    <button class="nav-item" id="btnOpenSheet">
-      <span class="nav-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
-      <span>Grid</span>
-    </button>
-  </nav>
+      <div class="slider-group">
+        <div class="slider-header">
+          <label for="sliderRows">Rows</label>
+          <span class="slider-val" id="valRows">2</span>
+        </div>
+        <input class="m3-range" type="range" id="sliderRows" min="1" max="10" value="2" />
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <label for="sliderCols">Columns</label>
+          <span class="slider-val" id="valCols">3</span>
+        </div>
+        <input class="m3-range" type="range" id="sliderCols" min="1" max="10" value="3" />
+      </div>
+    </div>
+
+    <!-- Active Slices Tiles -->
+    <div class="card">
+      <div class="card-title">
+        <span>Slice Tiles</span>
+        <span style="font-size:12px;color:var(--onSurfaceVariant);">Tap tile to toggle</span>
+      </div>
+      <div class="tile-grid" id="tileGrid"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ABOUT & SETTINGS -->
+  <section class="tab-view" id="viewAbout">
+    <div class="card">
+      <h2 class="card-title">Export Settings</h2>
+      <p class="card-subtitle" style="margin-bottom:12px;">Choose the output format and compression quality used for single and ZIP downloads.</p>
+      <div class="preset-row" id="formatRow">
+        <button class="preset-chip active" data-fmt="image/png">PNG</button>
+        <button class="preset-chip" data-fmt="image/jpeg">JPEG</button>
+        <button class="preset-chip" data-fmt="image/webp">WebP</button>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <label for="sliderQuality">JPEG / WebP Quality</label>
+          <span class="slider-val" id="valQuality">92%</span>
+        </div>
+        <input class="m3-range" type="range" id="sliderQuality" min="30" max="100" value="92" />
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">About Splicer</h2>
+      <p class="card-subtitle">
+        100% offline, client-side Material 3 image slicer with draggable rulers, custom cut guides, skip/keep toggles, and a built-in zero-dependency ZIP exporter.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Developer</h2>
+      <a class="dev-card" href="https://github.com/BR1JM0H4N" target="_blank" rel="noopener noreferrer">
+        <div class="dev-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+        </div>
+        <div class="dev-meta">
+          <h4>BR1JM0H4N</h4>
+          <p>github.com/BR1JM0H4N</p>
+        </div>
+      </a>
+    </div>
+  </section>
+</main>
+
+<!-- Reusable M3 Glowing Progress Popover Modal -->
+<div class="pg-backdrop" id="pgBackdrop" role="dialog" aria-modal="true" aria-labelledby="pgTitle">
+  <div class="pg-modal">
+    <h3 class="pg-title" id="pgTitle">Exporting Slices…</h3>
+    <p class="pg-detail" id="pgDetail">Preparing 0 / 0</p>
+    <div class="pg-bar" id="pgBar" role="progressbar" aria-label="Progress"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="ldr-glowing-progress-bar" id="pgGlow" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
 </div>
 
-<!-- M3 Modal Bottom Sheet -->
-<div class="sheet-backdrop" id="sheetBackdrop"></div>
-<section class="sheet" id="gridSheet" aria-label="Grid and export settings">
-  <div class="sheet-handle"></div>
-  <h2 class="sheet-title">Grid & Export</h2>
-
-  <div class="sheet-label">Quick Grid Presets</div>
-  <div class="chip-row">
-    <button class="chip" data-grid="2,2">2×2</button>
-    <button class="chip" data-grid="3,3">3×3</button>
-    <button class="chip" data-grid="1,3">3×1</button>
-    <button class="chip" data-grid="2,3">3×2</button>
-    <button class="chip" data-grid="4,4">4×4</button>
-    <button class="chip" data-grid="3,1">1×3</button>
-  </div>
-
-  <div class="sheet-label">Custom Grid (Rows × Cols)</div>
-  <div class="custom-row">
-    <input class="m3-input" type="number" id="inRows" min="1" max="20" value="2" />
-    <span>×</span>
-    <input class="m3-input" type="number" id="inCols" min="1" max="20" value="3" />
-    <button class="primary-btn" id="btnApplyGrid">Apply</button>
-  </div>
-
-  <div class="sheet-label">Export Format</div>
-  <div class="chip-row" id="formatChips">
-    <button class="chip active" data-fmt="image/png">PNG</button>
-    <button class="chip" data-fmt="image/jpeg">JPEG</button>
-    <button class="chip" data-fmt="image/webp">WebP</button>
-  </div>
-
-  <div class="sheet-label">Material You Accent</div>
-  <div class="seed-row">
-    <button class="seed-dot active" data-seed="blue" style="background:#5A9BFF" aria-label="Blue accent"></button>
-    <button class="seed-dot" data-seed="violet" style="background:#B69DF8" aria-label="Violet accent"></button>
-    <button class="seed-dot" data-seed="teal" style="background:#4FD1BE" aria-label="Teal accent"></button>
-    <button class="seed-dot" data-seed="coral" style="background:#FF9B85" aria-label="Coral accent"></button>
-  </div>
-
-  <button class="danger-btn" id="btnClear">Clear All Guides</button>
-</section>
+<!-- Fixed M3 Bottom Navigation Bar (2 items) -->
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button class="nav-btn active" data-tab="viewApp">
+    <span class="nav-pill">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M4 5a2 2 0 0 1 2-2h4.5v7.5H4V5zm8.5-2H18a2 2 0 0 1 2 2v5.5h-7.5V3zM4 12.5h6.5V21H6a2 2 0 0 1-2-2v-6.5zm8.5 0H20V19a2 2 0 0 1-2 2h-5.5v-8.5z"/>
+      </svg>
+    </span>
+    <span>Slicer</span>
+  </button>
+  <button class="nav-btn" data-tab="viewAbout">
+    <span class="nav-pill">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+      </svg>
+    </span>
+    <span>About</span>
+  </button>
+</nav>
 
 <div class="coord-tip" id="coordTip"></div>
-<div class="snackbar" id="snackbar"></div>
 
 <script>
 (() => {
+  // --- Collapsing Scroll-Driven Header (rAF interpolated transforms, never switches flex-direction) ---
+  const header = document.getElementById('header');
+  const headerBg = document.getElementById('headerBg');
+  const headerLogo = document.getElementById('headerLogo');
+  const headerTitle = document.getElementById('headerTitle');
+  let headerRaf = false;
+
+  function updateHeader() {
+    headerRaf = false;
+    const progress = Math.max(0, Math.min(1, window.scrollY / 90));
+    const vw = window.innerWidth;
+    const h = 168 - progress * (168 - 64);
+    header.style.height = `calc(${h}px + env(safe-area-inset-top))`;
+    headerBg.style.opacity = progress.toFixed(3);
+
+    const titleW = headerTitle.offsetWidth || 140;
+    const logoSize = 56;
+    const endScaleLogo = 34 / logoSize;
+    const endScaleTitle = 0.72;
+    const gap = 10;
+
+    // Stacked start coordinates (centered horizontally)
+    const startLogoX = (vw - logoSize) / 2;
+    const startLogoY = 34;
+    const startTitleX = (vw - titleW) / 2;
+    const startTitleY = 102;
+
+    // Horizontal row end coordinates (centered horizontally inside 64px bar)
+    const rowW = logoSize * endScaleLogo + gap + titleW * endScaleTitle;
+    const endLogoX = (vw - rowW) / 2;
+    const endLogoY = (64 - logoSize * endScaleLogo) / 2;
+    const endTitleX = endLogoX + logoSize * endScaleLogo + gap;
+    const endTitleY = (64 - 30 * endScaleTitle) / 2;
+
+    const lx = startLogoX + (endLogoX - startLogoX) * progress;
+    const ly = startLogoY + (endLogoY - startLogoY) * progress;
+    const ls = 1 + (endScaleLogo - 1) * progress;
+
+    const tx = startTitleX + (endTitleX - startTitleX) * progress;
+    const ty = startTitleY + (endTitleY - startTitleY) * progress;
+    const ts = 1 + (endScaleTitle - 1) * progress;
+
+    headerLogo.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0) scale(${ls.toFixed(3)})`;
+    headerTitle.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${ts.toFixed(3)})`;
+  }
+
+  function scheduleHeader() {
+    if (!headerRaf) {
+      headerRaf = true;
+      requestAnimationFrame(updateHeader);
+    }
+  }
+  window.addEventListener('scroll', scheduleHeader, { passive: true });
+  window.addEventListener('resize', scheduleHeader);
+  requestAnimationFrame(updateHeader);
+
+  // --- Exact Reusable Glowing Progress Bar Helpers ---
+  const pgBackdrop = document.getElementById('pgBackdrop');
+  const pgTitle = document.getElementById('pgTitle');
+  const pgDetail = document.getElementById('pgDetail');
+  const bar = document.getElementById('pgBar');
+  const glow = document.getElementById('pgGlow');
+
+  function fitBar() {
+    const s = Math.max(24, Math.min(48, Math.floor((bar.clientWidth - 8) / 6)));
+    glow.style.setProperty('--ldr-size', s + 'px');
+  }
+  function setProgress(done, total) {
+    const frac = total > 0 ? Math.min(1, Math.max(0, done / total)) : 0;
+    glow.style.setProperty('--p', frac.toFixed(4));
+    bar.setAttribute('aria-valuenow', String(Math.round(frac * 100)));
+  }
+  function resetProgress() {
+    glow.classList.remove('done');
+    fitBar();
+    glow.style.transition = 'none';
+    setProgress(0, 1);
+    void glow.offsetWidth;
+    glow.style.transition = '';
+  }
+  function finishProgress() { glow.classList.add('done'); }
+
+  // --- App State ---
   const state = {
     img: null,
     imgW: 0,
     imgH: 0,
     fileName: 'sliceframe',
     format: 'image/png',
+    quality: 0.92,
     zoom: 1,
     panX: 0,
     panY: 0,
@@ -840,7 +1078,6 @@
     tool: 'select',
     draggingGuide: null,
     isPanning: false,
-    spaceHeld: false,
   };
 
   const stage = document.getElementById('stage');
@@ -855,59 +1092,65 @@
   const rulerVCanvas = document.getElementById('rulerVCanvas');
   const coordTip = document.getElementById('coordTip');
   const zoomLabel = document.getElementById('zoomLabel');
-  const dimInfo = document.getElementById('dimInfo');
-  const exportLabel = document.getElementById('exportLabel');
-  const snackbar = document.getElementById('snackbar');
+  const sliceCounter = document.getElementById('sliceCounter');
+  const btnExport = document.getElementById('btnExport');
+  const tileGrid = document.getElementById('tileGrid');
+  const statusMsg = document.getElementById('statusMsg');
+  const imgMeta = document.getElementById('imgMeta');
+  const sliderRows = document.getElementById('sliderRows');
+  const sliderCols = document.getElementById('sliderCols');
+  const valRows = document.getElementById('valRows');
+  const valCols = document.getElementById('valCols');
+  const sliderQuality = document.getElementById('sliderQuality');
+  const valQuality = document.getElementById('valQuality');
 
-  let snackTimer;
-  function showSnack(msg) {
-    snackbar.textContent = msg;
-    snackbar.classList.add('show');
-    clearTimeout(snackTimer);
-    snackTimer = setTimeout(() => snackbar.classList.remove('show'), 2200);
+  let statusTimer;
+  function showStatus(msg, type = 'ok') {
+    statusMsg.textContent = msg;
+    statusMsg.className = 'status-msg ' + type;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => { statusMsg.className = 'status-msg'; }, 2800);
+  }
+
+  function syncSliderFill(el) {
+    const min = Number(el.min) || 0;
+    const max = Number(el.max) || 100;
+    const pct = ((Number(el.value) - min) / (max - min)) * 100;
+    el.style.setProperty('--fill', pct.toFixed(1) + '%');
   }
 
   function loadSampleImage() {
     const c = document.createElement('canvas');
     c.width = 1200; c.height = 800;
     const ctx = c.getContext('2d');
-
-    const grad = ctx.createLinearGradient(0, 0, 1200, 800);
-    grad.addColorStop(0, '#0f172a');
-    grad.addColorStop(0.5, '#1e3a5f');
-    grad.addColorStop(1, '#0ea5e9');
-    ctx.fillStyle = grad;
+    const g = ctx.createLinearGradient(0, 0, 1200, 800);
+    g.addColorStop(0, '#191D16');
+    g.addColorStop(0.55, '#2F4F22');
+    g.addColorStop(1, '#3E4B37');
+    ctx.fillStyle = g;
     ctx.fillRect(0, 0, 1200, 800);
 
-    const cards = [
-      { x: 40, y: 40, w: 340, h: 340, c: 'rgba(255,255,255,0.14)', t: '01 · HERO' },
-      { x: 430, y: 40, w: 340, h: 340, c: 'rgba(255,255,255,0.18)', t: '02 · CARD' },
-      { x: 820, y: 40, w: 340, h: 340, c: 'rgba(255,255,255,0.12)', t: '03 · INFO' },
-      { x: 40, y: 420, w: 340, h: 340, c: 'rgba(125,211,252,0.22)', t: '04 · PHOTO' },
-      { x: 430, y: 420, w: 340, h: 340, c: 'rgba(196,181,253,0.24)', t: '05 · SPECS' },
-      { x: 820, y: 420, w: 340, h: 340, c: 'rgba(249,168,212,0.22)', t: '06 · CTA' },
-    ];
-    cards.forEach(k => {
-      ctx.fillStyle = k.c;
-      ctx.beginPath();
-      ctx.roundRect(k.x, k.y, k.w, k.h, 32);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.24)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.fillStyle = '#fff';
-      ctx.font = '600 28px system-ui, sans-serif';
-      ctx.fillText(k.t, k.x + 28, k.y + 66);
-      ctx.fillStyle = 'rgba(255,255,255,0.62)';
-      ctx.font = '500 16px monospace';
-      ctx.fillText('Drag pill handles to cut', k.x + 28, k.y + k.h - 32);
-    });
-
-    setImageFromDataUrl(c.toDataURL('image/png'), 'sample-layout', [400], [400, 800]);
+    const labels = ['01 HERO', '02 CARD', '03 INFO', '04 PHOTO', '05 SPECS', '06 CTA'];
+    for (let r = 0; r < 2; r++) {
+      for (let col = 0; col < 3; col++) {
+        const x = 36 + col * 384;
+        const y = 36 + r * 384;
+        ctx.fillStyle = 'rgba(172, 210, 153, 0.14)';
+        ctx.beginPath();
+        ctx.roundRect(x, y, 360, 344, 28);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(172, 210, 153, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#E2E3DA';
+        ctx.font = '600 28px system-ui, sans-serif';
+        ctx.fillText(labels[r * 3 + col], x + 28, y + 66);
+      }
+    }
+    setImage(c.toDataURL('image/png'), 'sample-layout', [400], [400, 800]);
   }
 
-  function setImageFromDataUrl(dataUrl, name, initH = [], initV = []) {
+  function setImage(dataUrl, name, initH = [], initV = []) {
     const img = new Image();
     img.onload = () => {
       state.img = img;
@@ -923,6 +1166,7 @@
       sourceImg.style.height = state.imgH + 'px';
       imageFrame.style.width = state.imgW + 'px';
       imageFrame.style.height = state.imgH + 'px';
+      imgMeta.textContent = `${state.fileName} · ${state.imgW}×${state.imgH}`;
 
       fitToScreen();
       renderAll();
@@ -930,87 +1174,74 @@
     img.src = dataUrl;
   }
 
-  function screenToImage(clientX, clientY) {
-    const rect = stage.getBoundingClientRect();
+  function screenToImage(cx, cy) {
+    const r = stage.getBoundingClientRect();
     return {
-      x: (clientX - rect.left - state.panX) / state.zoom,
-      y: (clientY - rect.top - state.panY) / state.zoom,
+      x: (cx - r.left - state.panX) / state.zoom,
+      y: (cy - r.top - state.panY) / state.zoom,
     };
   }
 
   function fitToScreen() {
     if (!state.imgW || !state.imgH) return;
-    const rect = stage.getBoundingClientRect();
-    const pad = 40;
-    const scaleX = (rect.width - pad) / state.imgW;
-    const scaleY = (rect.height - pad) / state.imgH;
-    state.zoom = Math.max(0.1, Math.min(2, Math.min(scaleX, scaleY)));
-    state.panX = (rect.width - state.imgW * state.zoom) / 2;
-    state.panY = (rect.height - state.imgH * state.zoom) / 2;
+    const r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const pad = 28;
+    state.zoom = Math.max(0.08, Math.min(2, Math.min((r.width - pad) / state.imgW, (r.height - pad) / state.imgH)));
+    state.panX = (r.width - state.imgW * state.zoom) / 2;
+    state.panY = (r.height - state.imgH * state.zoom) / 2;
     renderTransform();
     renderRulers();
-    renderGuides();
+    positionGuides();
   }
 
   function renderTransform() {
-    world.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+    world.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.zoom})`;
     zoomLabel.textContent = Math.round(state.zoom * 100) + '%';
-    const inv = Math.max(0.45, Math.min(2.2, 1 / state.zoom));
-    document.querySelectorAll('.slice-badge, .slice-dl').forEach(el => {
-      el.style.transform = `scale(${inv})`;
-    });
-  }
-
-  function pickStep(zoom) {
-    const raw = 60 / zoom;
-    const nice = [10, 25, 50, 100, 200, 250, 500, 1000, 2000];
-    return nice.find(n => n >= raw) || 2000;
   }
 
   function renderRulers() {
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    const tickColor = isLight ? '#B4BCC6' : '#5C5F66';
-    const textColor = isLight ? '#64748B' : '#9CA3AF';
+    const cs = getComputedStyle(document.documentElement);
+    const tickC = cs.getPropertyValue('--outline').trim();
+    const textC = cs.getPropertyValue('--onSurfaceVariant').trim();
     const dpr = window.devicePixelRatio || 1;
 
     const hW = rulerH.clientWidth, hH = rulerH.clientHeight;
-    rulerHCanvas.width = hW * dpr; rulerHCanvas.height = hH * dpr;
-    const hCtx = rulerHCanvas.getContext('2d');
-    hCtx.scale(dpr, dpr); hCtx.clearRect(0, 0, hW, hH);
-
-    const vW = rulerV.clientWidth, vH = rulerV.clientHeight;
-    rulerVCanvas.width = vW * dpr; rulerVCanvas.height = vH * dpr;
-    const vCtx = rulerVCanvas.getContext('2d');
-    vCtx.scale(dpr, dpr); vCtx.clearRect(0, 0, vW, vH);
-
-    const step = pickStep(state.zoom);
-    const subStep = step / 5;
-
-    const minX = Math.floor((-state.panX / state.zoom) / subStep) * subStep;
-    const maxX = Math.ceil(((hW - state.panX) / state.zoom) / subStep) * subStep;
-    hCtx.font = '9px ui-monospace, monospace';
-    hCtx.textBaseline = 'top';
-    for (let x = minX; x <= maxX; x += subStep) {
-      const px = Math.round(state.panX + x * state.zoom) + 0.5;
-      const major = Math.abs(x % step) < 0.01;
-      hCtx.strokeStyle = tickColor;
-      hCtx.beginPath(); hCtx.moveTo(px, major ? 6 : 16); hCtx.lineTo(px, hH); hCtx.stroke();
-      if (major) { hCtx.fillStyle = textColor; hCtx.fillText(Math.round(x), px + 3, 2); }
+    if (hW > 0 && hH > 0) {
+      rulerHCanvas.width = hW * dpr; rulerHCanvas.height = hH * dpr;
+      const ctx = rulerHCanvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const step = [25, 50, 100, 200, 500, 1000].find(n => n >= 55 / state.zoom) || 1000;
+      const sub = step / 5;
+      ctx.font = '9px system-ui, sans-serif'; ctx.textBaseline = 'top';
+      for (let x = Math.floor((-state.panX / state.zoom) / sub) * sub; x <= Math.ceil(((hW - state.panX) / state.zoom) / sub) * sub; x += sub) {
+        const px = Math.round(state.panX + x * state.zoom) + 0.5;
+        const maj = Math.abs(x % step) < 0.01;
+        ctx.strokeStyle = tickC;
+        ctx.beginPath(); ctx.moveTo(px, maj ? 6 : 16); ctx.lineTo(px, hH); ctx.stroke();
+        if (maj) { ctx.fillStyle = textC; ctx.fillText(Math.round(x), px + 2, 2); }
+      }
     }
 
-    const minY = Math.floor((-state.panY / state.zoom) / subStep) * subStep;
-    const maxY = Math.ceil(((vH - state.panY) / state.zoom) / subStep) * subStep;
-    vCtx.font = '9px ui-monospace, monospace';
-    for (let y = minY; y <= maxY; y += subStep) {
-      const py = Math.round(state.panY + y * state.zoom) + 0.5;
-      const major = Math.abs(y % step) < 0.01;
-      vCtx.strokeStyle = tickColor;
-      vCtx.beginPath(); vCtx.moveTo(major ? 6 : 16, py); vCtx.lineTo(vW, py); vCtx.stroke();
-      if (major) {
-        vCtx.save(); vCtx.fillStyle = textColor;
-        vCtx.translate(2, py + 3); vCtx.rotate(-Math.PI / 2);
-        vCtx.textAlign = 'right'; vCtx.fillText(Math.round(y), 0, 0);
-        vCtx.restore();
+    const vW = rulerV.clientWidth, vH = rulerV.clientHeight;
+    if (vW > 0 && vH > 0) {
+      rulerVCanvas.width = vW * dpr; rulerVCanvas.height = vH * dpr;
+      const ctx = rulerVCanvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const step = [25, 50, 100, 200, 500, 1000].find(n => n >= 55 / state.zoom) || 1000;
+      const sub = step / 5;
+      ctx.font = '9px system-ui, sans-serif';
+      for (let y = Math.floor((-state.panY / state.zoom) / sub) * sub; y <= Math.ceil(((vH - state.panY) / state.zoom) / sub) * sub; y += sub) {
+        const py = Math.round(state.panY + y * state.zoom) + 0.5;
+        const maj = Math.abs(y % step) < 0.01;
+        ctx.strokeStyle = tickC;
+        ctx.beginPath(); ctx.moveTo(maj ? 6 : 16, py); ctx.lineTo(vW, py); ctx.stroke();
+        if (maj) {
+          ctx.save(); ctx.fillStyle = textC;
+          ctx.translate(2, py + 3); ctx.rotate(-Math.PI / 2);
+          ctx.textAlign = 'right'; ctx.fillText(Math.round(y), 0, 0);
+          ctx.restore();
+        }
       }
     }
   }
@@ -1034,10 +1265,10 @@
   }
 
   function renderSlices() {
-    slicesLayer.innerHTML = '';
     const slices = getSlices();
-    const inv = Math.max(0.45, Math.min(2.2, 1 / state.zoom));
+    const inv = Math.max(0.5, Math.min(2.2, 1 / state.zoom));
 
+    const frag = document.createDocumentFragment();
     slices.forEach((s, i) => {
       const cell = document.createElement('div');
       cell.className = 'slice-cell' + (s.skipped ? ' skipped' : '');
@@ -1051,33 +1282,29 @@
       badge.className = 'slice-badge';
       badge.style.transform = `scale(${inv})`;
       badge.textContent = s.skipped ? `#${i + 1} OFF` : `#${i + 1}`;
-      badge.addEventListener('click', (e) => {
-        e.stopPropagation();
-        toggleSlice(s.key);
-      });
+      badge.addEventListener('click', (e) => { e.stopPropagation(); toggleSlice(s.key); });
 
-      const dlBtn = document.createElement('button');
-      dlBtn.type = 'button';
-      dlBtn.className = 'slice-dl';
-      dlBtn.style.transform = `scale(${inv})`;
-      dlBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
-      dlBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        downloadSingleSlice(s, i + 1);
-      });
-
-      cell.addEventListener('click', () => {
-        if (state.tool === 'toggle') toggleSlice(s.key);
-      });
-
+      cell.addEventListener('click', () => { if (state.tool === 'toggle') toggleSlice(s.key); });
       cell.appendChild(badge);
-      if (!s.skipped) cell.appendChild(dlBtn);
-      slicesLayer.appendChild(cell);
+      frag.appendChild(cell);
     });
+    slicesLayer.replaceChildren(frag);
+
+    // Update tile grid
+    const tFrag = document.createDocumentFragment();
+    slices.forEach((s, i) => {
+      const tile = document.createElement('div');
+      tile.className = 'item-tile' + (s.skipped ? ' skipped' : '');
+      tile.innerHTML = `<div class="item-tile-top"><span>#${i + 1}</span><span>${s.skipped ? 'Skip' : 'Keep'}</span></div><div class="item-tile-dim">${s.w} × ${s.h} px</div>`;
+      tile.addEventListener('click', () => toggleSlice(s.key));
+      tFrag.appendChild(tile);
+    });
+    tileGrid.replaceChildren(tFrag);
 
     const activeCount = slices.filter(s => !s.skipped).length;
-    dimInfo.textContent = `${state.imgW}×${state.imgH} · ${activeCount}/${slices.length} slices`;
-    exportLabel.textContent = `ZIP (${activeCount})`;
+    sliceCounter.textContent = `${activeCount} / ${slices.length} active`;
+    btnExport.textContent = `Export ZIP (${activeCount})`;
+    btnExport.disabled = activeCount === 0;
   }
 
   function toggleSlice(key) {
@@ -1086,73 +1313,67 @@
     renderSlices();
   }
 
-  function renderGuides() {
-    guidesLayer.innerHTML = '';
-    const stageW = stage.clientWidth;
-    const stageH = stage.clientHeight;
-
-    state.hGuides.forEach((y, idx) => {
+  // Build guide DOM once per structural change; move via translate3d for zero flicker
+  function rebuildGuides() {
+    const frag = document.createDocumentFragment();
+    state.hGuides.forEach((_, idx) => {
       const el = document.createElement('div');
-      el.className = 'guide-line h' + (state.draggingGuide?.axis === 'h' && state.draggingGuide.index === idx ? ' dragging' : '');
-      el.style.top = (state.panY + y * state.zoom) + 'px';
-      el.style.width = stageW + 'px';
-
-      const handle = document.createElement('div');
-      handle.className = 'guide-handle';
-      handle.textContent = '⋯';
-      el.appendChild(handle);
-
-      const del = document.createElement('button');
-      del.className = 'guide-del';
-      del.textContent = '×';
-      del.addEventListener('pointerdown', (e) => {
+      el.className = 'guide-line h';
+      el.dataset.axis = 'h';
+      el.dataset.idx = idx;
+      el.innerHTML = '<div class="guide-pill">⋯</div><button type="button" class="guide-del" aria-label="Delete">×</button>';
+      el.querySelector('.guide-del').addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         state.hGuides.splice(idx, 1);
         renderAll();
       });
-      el.appendChild(del);
-
       el.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
-        state.draggingGuide = { axis: 'h', index: idx };
+        state.draggingGuide = { axis: 'h', idx, el };
+        el.classList.add('dragging');
       });
-      guidesLayer.appendChild(el);
+      frag.appendChild(el);
     });
-
-    state.vGuides.forEach((x, idx) => {
+    state.vGuides.forEach((_, idx) => {
       const el = document.createElement('div');
-      el.className = 'guide-line v' + (state.draggingGuide?.axis === 'v' && state.draggingGuide.index === idx ? ' dragging' : '');
-      el.style.left = (state.panX + x * state.zoom) + 'px';
-      el.style.height = stageH + 'px';
-
-      const handle = document.createElement('div');
-      handle.className = 'guide-handle';
-      handle.textContent = '⋮';
-      el.appendChild(handle);
-
-      const del = document.createElement('button');
-      del.className = 'guide-del';
-      del.textContent = '×';
-      del.addEventListener('pointerdown', (e) => {
+      el.className = 'guide-line v';
+      el.dataset.axis = 'v';
+      el.dataset.idx = idx;
+      el.innerHTML = '<div class="guide-pill">⋮</div><button type="button" class="guide-del" aria-label="Delete">×</button>';
+      el.querySelector('.guide-del').addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         state.vGuides.splice(idx, 1);
         renderAll();
       });
-      el.appendChild(del);
-
       el.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
-        state.draggingGuide = { axis: 'v', index: idx };
+        state.draggingGuide = { axis: 'v', idx, el };
+        el.classList.add('dragging');
       });
-      guidesLayer.appendChild(el);
+      frag.appendChild(el);
+    });
+    guidesLayer.replaceChildren(frag);
+    positionGuides();
+  }
+
+  function positionGuides() {
+    guidesLayer.querySelectorAll('.guide-line').forEach(el => {
+      const idx = Number(el.dataset.idx);
+      if (el.dataset.axis === 'h') {
+        const y = state.panY + state.hGuides[idx] * state.zoom;
+        el.style.transform = `translate3d(0, ${y}px, 0)`;
+      } else {
+        const x = state.panX + state.vGuides[idx] * state.zoom;
+        el.style.transform = `translate3d(${x}px, 0, 0)`;
+      }
     });
   }
 
   function renderAll() {
     renderTransform();
     renderRulers();
+    rebuildGuides();
     renderSlices();
-    renderGuides();
   }
 
   // Ruler dragging
@@ -1160,263 +1381,222 @@
     e.preventDefault();
     const { y } = screenToImage(e.clientX, e.clientY);
     state.hGuides.push(Math.round(Math.max(0, Math.min(state.imgH, y))));
-    state.draggingGuide = { axis: 'h', index: state.hGuides.length - 1 };
-    renderAll();
+    rebuildGuides();
+    const idx = state.hGuides.length - 1;
+    const el = guidesLayer.querySelector(`.guide-line.h[data-idx="${idx}"]`);
+    state.draggingGuide = { axis: 'h', idx, el };
+    if (el) el.classList.add('dragging');
   });
   rulerV.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     const { x } = screenToImage(e.clientX, e.clientY);
     state.vGuides.push(Math.round(Math.max(0, Math.min(state.imgW, x))));
-    state.draggingGuide = { axis: 'v', index: state.vGuides.length - 1 };
-    renderAll();
+    rebuildGuides();
+    const idx = state.vGuides.length - 1;
+    const el = guidesLayer.querySelector(`.guide-line.v[data-idx="${idx}"]`);
+    state.draggingGuide = { axis: 'v', idx, el };
+    if (el) el.classList.add('dragging');
   });
 
-  // Pointer move/up (mouse + single touch)
+  // Smooth rAF-throttled pointermove for guide drag & pan
+  let dragRaf = false;
+  let lastEv = null;
   let panStart = null;
-  window.addEventListener('pointermove', (e) => {
-    if (state.draggingGuide) {
-      const pt = screenToImage(e.clientX, e.clientY);
-      if (state.draggingGuide.axis === 'h') {
-        const val = Math.round(Math.max(0, Math.min(state.imgH, pt.y)));
-        state.hGuides[state.draggingGuide.index] = val;
-        coordTip.textContent = `Y: ${val}px`;
-      } else {
-        const val = Math.round(Math.max(0, Math.min(state.imgW, pt.x)));
-        state.vGuides[state.draggingGuide.index] = val;
-        coordTip.textContent = `X: ${val}px`;
-      }
-      coordTip.style.left = Math.min(window.innerWidth - 90, e.clientX + 16) + 'px';
-      coordTip.style.top = Math.max(64, e.clientY - 36) + 'px';
-      coordTip.style.display = 'block';
-      renderGuides();
-      renderSlices();
-      return;
-    }
 
-    if (state.isPanning && panStart) {
-      state.panX = panStart.panX + (e.clientX - panStart.x);
-      state.panY = panStart.panY + (e.clientY - panStart.y);
-      renderTransform(); renderRulers(); renderGuides();
+  window.addEventListener('pointermove', (e) => {
+    if (!state.draggingGuide && !state.isPanning) return;
+    lastEv = e;
+    if (!dragRaf) {
+      dragRaf = true;
+      requestAnimationFrame(() => {
+        dragRaf = false;
+        if (!lastEv) return;
+        if (state.draggingGuide) {
+          const pt = screenToImage(lastEv.clientX, lastEv.clientY);
+          const { axis, idx, el } = state.draggingGuide;
+          if (axis === 'h') {
+            const val = Math.round(Math.max(0, Math.min(state.imgH, pt.y)));
+            state.hGuides[idx] = val;
+            if (el) el.style.transform = `translate3d(0, ${state.panY + val * state.zoom}px, 0)`;
+            coordTip.textContent = `Y: ${val}px`;
+          } else {
+            const val = Math.round(Math.max(0, Math.min(state.imgW, pt.x)));
+            state.vGuides[idx] = val;
+            if (el) el.style.transform = `translate3d(${state.panX + val * state.zoom}px, 0, 0)`;
+            coordTip.textContent = `X: ${val}px`;
+          }
+          coordTip.style.left = Math.min(window.innerWidth - 90, lastEv.clientX + 14) + 'px';
+          coordTip.style.top = Math.max(72, lastEv.clientY - 34) + 'px';
+          coordTip.style.display = 'block';
+        } else if (state.isPanning && panStart) {
+          state.panX = panStart.panX + (lastEv.clientX - panStart.x);
+          state.panY = panStart.panY + (lastEv.clientY - panStart.y);
+          renderTransform();
+          renderRulers();
+          positionGuides();
+        }
+      });
     }
   });
 
   window.addEventListener('pointerup', () => {
     if (state.draggingGuide) {
-      const { axis, index } = state.draggingGuide;
-      const val = axis === 'h' ? state.hGuides[index] : state.vGuides[index];
+      const { axis, idx, el } = state.draggingGuide;
+      if (el) el.classList.remove('dragging');
+      const val = axis === 'h' ? state.hGuides[idx] : state.vGuides[idx];
       const max = axis === 'h' ? state.imgH : state.imgW;
       if (val <= 1 || val >= max - 1) {
-        if (axis === 'h') state.hGuides.splice(index, 1);
-        else state.vGuides.splice(index, 1);
+        if (axis === 'h') state.hGuides.splice(idx, 1);
+        else state.vGuides.splice(idx, 1);
       }
       state.draggingGuide = null;
       coordTip.style.display = 'none';
-      renderAll();
+      rebuildGuides();
+      renderSlices();
     }
     state.isPanning = false;
     panStart = null;
-    stage.classList.remove('panning');
   });
 
-  // Pinch-to-zoom for mobile
-  let pinchStart = null;
-  stage.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 2) {
-      const [t1, t2] = e.touches;
-      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-      const midX = (t1.clientX + t2.clientX) / 2;
-      const midY = (t1.clientY + t2.clientY) / 2;
-      pinchStart = { dist, zoom: state.zoom, midX, midY, panX: state.panX, panY: state.panY };
-    }
-  }, { passive: true });
-
-  stage.addEventListener('touchmove', (e) => {
-    if (e.touches.length === 2 && pinchStart) {
-      e.preventDefault();
-      const [t1, t2] = e.touches;
-      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-      const scale = dist / pinchStart.dist;
-      const nextZoom = Math.max(0.1, Math.min(8, pinchStart.zoom * scale));
-      const rect = stage.getBoundingClientRect();
-      const mx = pinchStart.midX - rect.left;
-      const my = pinchStart.midY - rect.top;
-      const beforeX = (mx - pinchStart.panX) / pinchStart.zoom;
-      const beforeY = (my - pinchStart.panY) / pinchStart.zoom;
-      state.zoom = nextZoom;
-      state.panX = mx - beforeX * nextZoom;
-      state.panY = my - beforeY * nextZoom;
-      renderTransform(); renderRulers(); renderGuides();
-    }
-  }, { passive: false });
-
-  stage.addEventListener('touchend', (e) => {
-    if (e.touches.length < 2) pinchStart = null;
-  });
-
-  // Stage tap-to-cut & desktop pan
+  // Stage tap-to-cut
   stage.addEventListener('pointerdown', (e) => {
-    if (e.button === 1 || state.spaceHeld) {
-      state.isPanning = true;
-      panStart = { x: e.clientX, y: e.clientY, panX: state.panX, panY: state.panY };
-      stage.classList.add('panning');
-      return;
-    }
     if (state.tool === 'hguide') {
       const { y } = screenToImage(e.clientX, e.clientY);
-      if (y > 1 && y < state.imgH - 1) {
-        state.hGuides.push(Math.round(y));
-        renderAll();
-        showSnack(`Added H-cut at ${Math.round(y)}px`);
-      }
+      if (y > 1 && y < state.imgH - 1) { state.hGuides.push(Math.round(y)); renderAll(); }
     } else if (state.tool === 'vguide') {
       const { x } = screenToImage(e.clientX, e.clientY);
-      if (x > 1 && x < state.imgW - 1) {
-        state.vGuides.push(Math.round(x));
-        renderAll();
-        showSnack(`Added V-cut at ${Math.round(x)}px`);
-      }
+      if (x > 1 && x < state.imgW - 1) { state.vGuides.push(Math.round(x)); renderAll(); }
     } else if (state.tool === 'select' && e.target === stage) {
       state.isPanning = true;
       panStart = { x: e.clientX, y: e.clientY, panX: state.panX, panY: state.panY };
-      stage.classList.add('panning');
     }
   });
 
-  stage.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const rect = stage.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-    const beforeX = (mx - state.panX) / state.zoom;
-    const beforeY = (my - state.panY) / state.zoom;
-    state.zoom = Math.max(0.1, Math.min(8, state.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
-    state.panX = mx - beforeX * state.zoom;
-    state.panY = my - beforeY * state.zoom;
-    renderTransform(); renderRulers(); renderGuides();
-  }, { passive: false });
-
-  // Bottom Nav Tools
-  document.querySelectorAll('.nav-item[data-tool]').forEach(btn => {
+  // Tool Chips
+  document.querySelectorAll('.tool-chip').forEach(btn => {
     btn.addEventListener('click', () => {
       state.tool = btn.dataset.tool;
-      document.querySelectorAll('.nav-item[data-tool]').forEach(b => b.classList.toggle('active', b === btn));
-      stage.classList.remove('tool-h', 'tool-v');
-      if (state.tool === 'hguide') stage.classList.add('tool-h');
-      if (state.tool === 'vguide') stage.classList.add('tool-v');
+      document.querySelectorAll('.tool-chip').forEach(b => b.classList.toggle('active', b === btn));
     });
-  });
-
-  // Upload
-  document.getElementById('btnUpload').addEventListener('click', () => document.getElementById('fileInput').click());
-  document.getElementById('fileInput').addEventListener('change', (e) => {
-    const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = () => setImageFromDataUrl(reader.result, file.name, [], []);
-    reader.readAsDataURL(file);
   });
 
   // Zoom controls
   document.getElementById('btnZoomIn').addEventListener('click', () => {
-    state.zoom = Math.min(8, state.zoom * 1.25);
-    renderTransform(); renderRulers(); renderGuides();
+    state.zoom = Math.min(6, state.zoom * 1.25);
+    renderTransform(); renderRulers(); positionGuides();
   });
   document.getElementById('btnZoomOut').addEventListener('click', () => {
-    state.zoom = Math.max(0.1, state.zoom / 1.25);
-    renderTransform(); renderRulers(); renderGuides();
+    state.zoom = Math.max(0.08, state.zoom / 1.25);
+    renderTransform(); renderRulers(); positionGuides();
   });
   zoomLabel.addEventListener('click', fitToScreen);
 
-  // Theme & Material You seed
-  document.getElementById('btnTheme').addEventListener('click', () => {
-    const html = document.documentElement;
-    const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    html.setAttribute('data-theme', next);
-    renderRulers();
-  });
-
-  document.querySelectorAll('.seed-dot').forEach(dot => {
-    dot.addEventListener('click', () => {
-      document.documentElement.setAttribute('data-seed', dot.dataset.seed);
-      document.querySelectorAll('.seed-dot').forEach(d => d.classList.toggle('active', d === dot));
-      renderRulers();
-    });
-  });
-
-  // Modal Bottom Sheet
-  const sheet = document.getElementById('gridSheet');
-  const backdrop = document.getElementById('sheetBackdrop');
-  function openSheet() { sheet.classList.add('open'); backdrop.classList.add('open'); }
-  function closeSheet() { sheet.classList.remove('open'); backdrop.classList.remove('open'); }
-  document.getElementById('btnOpenSheet').addEventListener('click', openSheet);
-  backdrop.addEventListener('click', closeSheet);
-
-  function applyEvenGrid(rows, cols) {
+  // Smooth rAF-throttled Grid Sliders (zero flicker!)
+  let gridRaf = false;
+  function applyGrid(rows, cols) {
     state.hGuides = [];
     state.vGuides = [];
     state.skipped.clear();
     for (let r = 1; r < rows; r++) state.hGuides.push(Math.round((state.imgH * r) / rows));
     for (let c = 1; c < cols; c++) state.vGuides.push(Math.round((state.imgW * c) / cols));
-    renderAll();
-    closeSheet();
-    showSnack(`Applied ${rows}×${cols} grid`);
+    rebuildGuides();
+    renderSlices();
   }
+  function onGridSliderInput() {
+    valRows.textContent = sliderRows.value;
+    valCols.textContent = sliderCols.value;
+    syncSliderFill(sliderRows);
+    syncSliderFill(sliderCols);
+    if (!gridRaf) {
+      gridRaf = true;
+      requestAnimationFrame(() => {
+        gridRaf = false;
+        applyGrid(Number(sliderRows.value), Number(sliderCols.value));
+      });
+    }
+  }
+  sliderRows.addEventListener('input', onGridSliderInput);
+  sliderCols.addEventListener('input', onGridSliderInput);
+  syncSliderFill(sliderRows);
+  syncSliderFill(sliderCols);
 
   document.querySelectorAll('[data-grid]').forEach(btn => {
     btn.addEventListener('click', () => {
       const [r, c] = btn.dataset.grid.split(',').map(Number);
-      applyEvenGrid(r, c);
-    });
-  });
-  document.getElementById('btnApplyGrid').addEventListener('click', () => {
-    const r = Math.max(1, Math.min(20, parseInt(document.getElementById('inRows').value, 10) || 1));
-    const c = Math.max(1, Math.min(20, parseInt(document.getElementById('inCols').value, 10) || 1));
-    applyEvenGrid(r, c);
-  });
-
-  document.querySelectorAll('#formatChips .chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.format = btn.dataset.fmt;
-      document.querySelectorAll('#formatChips .chip').forEach(b => b.classList.toggle('active', b === btn));
+      sliderRows.value = r;
+      sliderCols.value = c;
+      valRows.textContent = r;
+      valCols.textContent = c;
+      syncSliderFill(sliderRows);
+      syncSliderFill(sliderCols);
+      applyGrid(r, c);
+      showStatus(`Applied ${r}×${c} grid`, 'ok');
     });
   });
 
   document.getElementById('btnClear').addEventListener('click', () => {
-    state.hGuides = []; state.vGuides = []; state.skipped.clear();
-    renderAll(); closeSheet(); showSnack('Cleared all guides');
+    state.hGuides = [];
+    state.vGuides = [];
+    state.skipped.clear();
+    renderAll();
+    showStatus('Cleared all cut guides', 'ok');
   });
 
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space') state.spaceHeld = true;
+  // Upload & Drag/Drop
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  dropzone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', (e) => {
+    const f = e.target.files?.[0];
+    if (f) readFile(f);
   });
-  window.addEventListener('keyup', (e) => {
-    if (e.code === 'Space') state.spaceHeld = false;
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    const f = e.dataTransfer?.files?.[0];
+    if (f) readFile(f);
   });
-  window.addEventListener('resize', () => { renderRulers(); renderGuides(); });
-
-  // Export helpers
-  function getFormatExt(mime) {
-    return mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : 'png';
+  window.readFile = function (file) {
+  if (Array.isArray(file)) file = file[0];
+    if (!file.type.startsWith('image/')) {
+      showStatus('Please choose a valid image file.', 'err');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setImage(reader.result, file.name, [], []);
+    reader.readAsDataURL(file);
   }
-  function sliceToBlob(slice, mime) {
-    return new Promise((resolve) => {
-      const c = document.createElement('canvas');
-      c.width = slice.w; c.height = slice.h;
-      c.getContext('2d').drawImage(state.img, slice.x, slice.y, slice.w, slice.h, 0, 0, slice.w, slice.h);
-      c.toBlob(resolve, mime, 0.92);
+
+  // Format & Quality (About tab)
+  document.querySelectorAll('#formatRow .preset-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.format = btn.dataset.fmt;
+      document.querySelectorAll('#formatRow .preset-chip').forEach(b => b.classList.toggle('active', b === btn));
     });
-  }
-  async function downloadSingleSlice(slice, index) {
-    const ext = getFormatExt(state.format);
-    const blob = await sliceToBlob(slice, state.format);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${state.fileName}_r${slice.row + 1}_c${slice.col + 1}.${ext}`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    showSnack(`Downloaded slice #${index}`);
-  }
+  });
+  sliderQuality.addEventListener('input', () => {
+    state.quality = Number(sliderQuality.value) / 100;
+    valQuality.textContent = sliderQuality.value + '%';
+    syncSliderFill(sliderQuality);
+  });
+  syncSliderFill(sliderQuality);
 
+  // Bottom Navigation (2 tabs)
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === target));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (target === 'viewApp') {
+        requestAnimationFrame(() => { renderRulers(); positionGuides(); });
+      }
+    });
+  });
+
+  // --- Offline Pure-JS ZIP Export with Central Reusable Progress Popover ---
   function crc32(bytes) {
     let crc = 0xFFFFFFFF;
     for (let i = 0; i < bytes.length; i++) {
@@ -1456,26 +1636,54 @@
     return new Blob([...parts, ...central, new Uint8Array(eocd.buffer)], { type: 'application/zip' });
   }
 
-  document.getElementById('btnExport').addEventListener('click', async () => {
+  function sliceToBlob(slice) {
+    return new Promise((resolve) => {
+      const c = document.createElement('canvas');
+      c.width = slice.w; c.height = slice.h;
+      c.getContext('2d').drawImage(state.img, slice.x, slice.y, slice.w, slice.h, 0, 0, slice.w, slice.h);
+      c.toBlob(resolve, state.format, state.quality);
+    });
+  }
+
+  btnExport.addEventListener('click', async () => {
     const active = getSlices().filter(s => !s.skipped);
-    if (!active.length) { showSnack('No active slices to export'); return; }
-    const ext = getFormatExt(state.format);
+    if (!active.length) return;
+
+    const ext = state.format === 'image/jpeg' ? 'jpg' : state.format === 'image/webp' ? 'webp' : 'png';
+    pgTitle.textContent = 'Exporting Slices…';
+    pgDetail.textContent = `0 / ${active.length}`;
+    pgBackdrop.classList.add('open');
+    resetProgress();
+
     const files = [];
-    for (const s of active) {
-      const blob = await sliceToBlob(s, state.format);
+    for (let i = 0; i < active.length; i++) {
+      const s = active[i];
+      const blob = await sliceToBlob(s);
       files.push({
         name: `${state.fileName}_r${s.row + 1}_c${s.col + 1}.${ext}`,
         data: new Uint8Array(await blob.arrayBuffer()),
       });
+      setProgress(i + 1, active.length);
+      pgDetail.textContent = `${i + 1} / ${active.length} sliced`;
+      await new Promise(r => setTimeout(r, 40));
     }
+
+    const zip = buildZip(files);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(buildZip(files));
+    a.href = URL.createObjectURL(zip);
     a.download = `${state.fileName}_slices.zip`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    showSnack(`Exported ${active.length} slices as ZIP`);
+
+    pgTitle.textContent = 'Export Complete';
+    finishProgress();
+    setTimeout(() => {
+      pgBackdrop.classList.remove('open');
+      showStatus(`Exported ${active.length} slices as ZIP`, 'ok');
+    }, 550);
   });
 
+  window.addEventListener('resize', () => { renderRulers(); positionGuides(); fitBar(); });
   loadSampleImage();
 })();
 </script>
